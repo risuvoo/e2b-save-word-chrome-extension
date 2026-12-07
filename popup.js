@@ -17,6 +17,33 @@ function $(id) {
   return document.getElementById(id);
 }
 
+const SVG_NS = "http://www.w3.org/2000/svg";
+
+/**
+ * Build a thin line icon. Meanings and words are untrusted, so every icon is
+ * assembled with DOM calls instead of markup strings.
+ */
+function createLineIcon(paths) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("width", "16");
+  svg.setAttribute("height", "16");
+  svg.setAttribute("fill", "none");
+  svg.setAttribute("stroke", "currentColor");
+  svg.setAttribute("stroke-width", "1.5");
+  svg.setAttribute("stroke-linecap", "round");
+  svg.setAttribute("stroke-linejoin", "round");
+  svg.setAttribute("aria-hidden", "true");
+
+  for (const d of paths) {
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+
+  return svg;
+}
+
 const elements = {
   previewView: $("previewView"),
   dashboardView: $("dashboardView"),
@@ -118,6 +145,20 @@ function showDashboard() {
   elements.appFooter.hidden = false;
   updateAzBar();
   renderDashboard();
+}
+
+function startEditMeaning(key) {
+  const entry = state.words[key];
+  if (!entry) return;
+
+  state.preview = {
+    key,
+    word: entry.word,
+    meaning: typeof entry.meaning === "string" ? entry.meaning : "",
+    savedAt: Date.now(),
+  };
+  elements.previewStatus.textContent = "";
+  showPreview();
 }
 
 function renderPreview() {
@@ -423,7 +464,26 @@ function createWordRow(entry) {
     remove.dataset.action = "delete";
     remove.setAttribute("aria-label", `Delete ${entry.word}`);
     remove.title = `Delete ${entry.word}`;
-    remove.textContent = "×";
+    remove.append(createLineIcon(["M4 4l16 16", "M20 4l-16 16"]));
+
+    if (!entry.meaning) {
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "icon-button icon-button-edit";
+      edit.dataset.key = entry.key;
+      edit.dataset.action = "edit";
+      edit.setAttribute("aria-label", `Add meaning for ${entry.word}`);
+      edit.title = `Add meaning for "${entry.word}"`;
+      edit.append(
+        createLineIcon([
+          "M17 3a2.828 2.828 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3z",
+          "M15 5l4 4",
+        ]),
+      );
+      row.append(text, edit, remove);
+      return row;
+    }
+
     row.append(text, remove);
   }
 
@@ -599,9 +659,13 @@ function bindEvents() {
       return;
     }
 
+    if (button.dataset.action === "edit") {
+      startEditMeaning(button.dataset.key);
+      return;
+    }
+
     requestDelete(button.dataset.key);
   });
-
   elements.confirmDelete.addEventListener("click", confirmDelete);
 
   elements.deleteDialog.addEventListener("close", () => {

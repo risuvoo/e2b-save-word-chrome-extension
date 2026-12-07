@@ -462,6 +462,10 @@ input[type="search"]:focus-visible {
   outline: none;
 }
 
+.icon-button svg {
+  display: block;
+}
+
 .icon-button-add {
   color: var(--accent);
   font-size: 18px;
@@ -471,6 +475,16 @@ input[type="search"]:focus-visible {
 
 .icon-button-add:hover,
 .icon-button-add:focus-visible {
+  background: var(--accent-soft);
+  color: var(--accent-strong);
+}
+
+.icon-button-edit {
+  color: var(--accent);
+}
+
+.icon-button-edit:hover,
+.icon-button-edit:focus-visible {
   background: var(--accent-soft);
   color: var(--accent-strong);
 }

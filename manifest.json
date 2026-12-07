@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "E2B Save Word",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Save any selected English word and see its Bangla meaning from a bundled dictionary.",
   "minimum_chrome_version": "127",
   "permissions": ["contextMenus", "storage"],
